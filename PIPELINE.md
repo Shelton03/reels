@@ -1,6 +1,6 @@
 # Daily sports Reels: the playbook
 
-Every morning a scheduled Claude task follows this file. It researches overnight results and news, writes 3 Reels for each sports page, renders them with `engine/render.py`, uploads them here, saves them as drafts in Buffer, and asks Shelton for one approval. Nothing is published without that approval.
+Every morning a scheduled Claude task follows this file. It researches overnight results and news, writes 3 Reels for each sports page, renders them with `engine/render.py`, uploads them here, schedules them in Buffer, and sends Shelton a short report.
 
 ## Pages
 
@@ -64,14 +64,15 @@ NFL on non-game days (Tue, Wed, Fri, Sat): skip the recap. Use stats from the la
 - Public video URL: `https://raw.githubusercontent.com/Shelton03/reels/main/YYYY-MM-DD/<file>.mp4`
 - Commit and push before creating Buffer posts, then check the URL returns HTTP 200.
 
-## Approval flow
+## Publishing (automatic)
 
-1. Create every post in Buffer with `saveToDraft: true`, Instagram `type: reel`, `shouldShareToFeed: true`, `schedulingType: automatic`.
-2. Send Shelton **one** message listing each draft as page, slot time, hook, and caption first line, plus a link to the day's folder on GitHub.
-3. Only after he replies with approval (a "yes", or approval with edits), schedule each draft with `edit_post` → `mode: customScheduled`, `dueAt` = its slot, `saveToDraft: false`. Apply any edits he asks for first, re-rendering if the video text changes.
-4. If he doesn't reply in the run, leave the drafts and stop. He can approve later in that run's chat. Never publish without a yes.
-5. A slot that has already passed when he approves moves to the next free slot that day, or is dropped.
+Shelton approved automatic posting on 28 Nov 2026 so the pages run while he's away. The daily run schedules posts itself:
+
+1. Create each post in Buffer with `mode: customScheduled`, `dueAt` = its slot in +02:00, `schedulingType: automatic`, Instagram `type: reel`, `shouldShareToFeed: true`.
+2. A slot that has already passed, or is less than 30 minutes away, moves to the next free slot that day or is dropped.
+3. Then send Shelton one short report: each post's page, time and hook, plus the GitHub folder link. He can cancel or edit any post in Buffer before its time.
+4. Quality gate before scheduling: every fact checked against the fact rules, every cover PNG checked for overflow, nothing repeated from posts already scheduled. If a post fails the gate, drop it rather than post something wrong.
 
 ## Weekly review (Mondays)
 
-Pull `get_aggregated_post_metrics` per channel for the last 7 days. Note which post types and slots got the most views and shares, and tell Shelton in two or three lines what to change: more of what works, fewer of what doesn't.
+Pull `get_aggregated_post_metrics` per channel for the last 7 days (and per-post views from Instagram insights if available). Note which post types and slots got the most views and shares, and tell Shelton in two or three lines what to change: more of what works, fewer of what doesn't.
