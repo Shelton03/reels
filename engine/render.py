@@ -213,21 +213,33 @@ def render_hook(spec, out):
     hook = spec["hook"].replace("\n", " ").upper()
     fact = spec.get("fact") or (spec.get("lines") or [None])[0]
     punch = (spec.get("punch") or "").upper()
+    items = [x.upper() for x in (spec.get("list") or [])][:4]
+    if items and not spec.get("fact"):
+        fact = None
 
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-    # biggest hook size that fits in 4 lines inside the middle area
-    for size in range(150, 70, -6):
+    # biggest hook size that fits inside the middle area
+    max_lines, top_size = (3, 112) if items else (4, 150)
+    for size in range(top_size, 60, -6):
         hf = font(ANTON, size)
         hl = wrap(probe, hook, hf, W - 140)
-        if len(hl) <= 4:
+        if len(hl) <= max_lines:
             break
+    item_f = None
+    if items:
+        for size in range(92, 40, -4):
+            item_f = font(ANTON, size)
+            if all(probe.textlength(x, font=item_f) <= W - 240 for x in items):
+                break
     abbr_f, num_f = font(ANTON, 78), font(ANTON, 120)
     small_f, tag_f = font(INTER, 30, 600), font(INTER, 34, 700)
     fact_f = font(INTER, 46, 600)
     punch_f = fit(probe, punch, ANTON, W - 180, 110) if punch else None
     handle_f = font(INTER, 36, 600)
 
-    t_hook, t_fact = 0.35, 0.35 + 0.18 * len(hl) + 0.6
+    t_hook = 0.35
+    t_items = t_hook + 0.18 * len(hl) + 0.7
+    t_fact = t_items + 0.9 * len(items) + (0.2 if items else -0.1)
     t_punch = t_fact + (1.4 if fact else 0.2)
     dur = t_punch + 2.8
     n = int(dur * FPS)
@@ -275,7 +287,8 @@ def render_hook(spec, out):
 
         # hook, line by line
         block_h = int(hf.size * 1.08) * len(hl)
-        top = 470 + max(0, (760 - block_h) // 2) - 40
+        items_h = int(item_f.size * 1.35) * len(items) + 40 if items else 0
+        top = 450 + max(0, (800 - block_h - items_h) // 2) - 40
         for k, line in enumerate(hl):
             q = ease_back((t - (t_hook + 0.18 * k)) / 0.45)
             if q <= 0:
@@ -284,6 +297,20 @@ def render_hook(spec, out):
             y = top + k * int(hf.size * 1.08) + int((1 - min(q, 1)) * 60)
             d.text(((W - lw) / 2, y), line, font=hf, fill=(255, 255, 255))
         hook_bottom = top + block_h
+
+        # list items, one at a time
+        if items:
+            y0 = hook_bottom + 40
+            for k, x in enumerate(items):
+                q = ease_back((t - (t_items + 0.9 * k)) / 0.4)
+                if q <= 0:
+                    continue
+                yy = y0 + k * int(item_f.size * 1.35)
+                xw = d.textlength(x, font=item_f)
+                xx = (W - xw) / 2 + int((1 - min(q, 1)) * 80)
+                d.rectangle([xx - 44, yy + item_f.size * 0.35, xx - 20, yy + item_f.size * 0.35 + 24], fill=accent)
+                d.text((xx, yy), x, font=item_f, fill=(235, 236, 240))
+            hook_bottom = y0 + items_h - 40
 
         # one grounding fact
         if fact:

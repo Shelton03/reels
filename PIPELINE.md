@@ -38,20 +38,21 @@ NFL on non-game days (Tue, Wed, Fri, Sat): skip the recap. Use stats from the la
 
 ## Writing rules
 
-Posts use the **hook card** (the renderer's default style). It shows a scoreboard banner at the top (or a tag such as `BREAKING` when there's no game), one big relatable hook, one grounding fact, and a punch. This copies the structure of pages that do well, like daily.nfl.centre and shamelessballers, without their reaction clips.
+Posts use the **hook card** (the renderer's default style). It shows a scoreboard banner at the top (or a tag such as `BREAKING` when there's no game), one big relatable hook, one grounding fact, and a punch. This keeps the structure of pages that do well, like daily.nfl.centre and shamelessballers, but without their reaction clips, so every joke has to land as text.
 
-- **Hook:** the joke, written as a relatable fan reaction or situation, 6 to 14 words. Patterns that work:
-  - "[Team] fans after [what happened]"
-  - "[Player] when [situation]"
-  - "Nobody: / [Team]: [absurd thing they did]"
-  - "POV: you're a [team] fan and [situation]"
-  - "Every [team] fan when [thing]"
+- **The joke has to work as text alone.** There's no reaction video, so never write "[Team] fans after…", "[Player] when…" or "POV:" captions. Those only work with a clip underneath. Use formats that are funny when read:
+  - **List** (uses the `list` field, 3 items, each 2–5 words): "Things that lasted longer than the Knicks' lead:" / "A red light" / "A free throw" / "Your phone at 1%"
+  - **Nobody / Team:** hook "Nobody:" with one list item, e.g. "The Bears: finding a new way to lose in the 4th"
+  - **Ranking or tier** (`list`): "Worst collapses this season, ranked:"
+  - **Debate question** that makes people comment: "Who's actually stopping OKC this year?" with 3 options in `list`
+  - **Comparison:** "Giannis rebounds tonight: 23. Knicks starters combined: 14."
+  - **Exaggerated headline:** "BREAKING: Knicks file missing person report for their defense"
   
-  Never a stat list, and never just the score.
+  The hook is 4 to 14 words. Never a plain stat list, and never just the score.
 - **Fact:** one short sentence that makes the joke land (the stat or news behind it). Under about 70 characters.
 - **Punch:** under 20 characters. The reaction: "NOT AGAIN", "WE'RE SO BACK", "NOT AT MSG".
 - **Score fields:** `left`/`right` = [abbreviation, points], winner usually first; add `left_record`/`right_record` (e.g. "9-1") when known.
-- **Angles:** on big nights, do 2 or 3 different hooks on the biggest game (winner's fans, loser's fans, the star player) instead of 3 unrelated stories. The other slot goes to news or a preview.
+- **Angles:** on big nights, do 2 or 3 different jokes on the biggest game (the loser, the winner, the star player) in different formats, instead of 3 unrelated stories. The other slot goes to news or a preview.
 - **Caption:** 2 to 3 sentences of real context, then one question that invites a comment, then 4 to 6 hashtags (sport, both teams, the player, one meme tag).
 - **Accent colour:** the primary colour of the team the joke is about. If that colour is very dark (navy, dark purple), use the team's lighter secondary colour.
 - **Tone:** banter about play and results, all teams and no favourites. Never attack anyone for anything outside the game: no jokes about race, religion, family, health beyond a reported injury, or private life. No slurs.
