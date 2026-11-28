@@ -29,7 +29,7 @@ Before writing, list each channel's scheduled posts in Buffer. If a slot already
 ## The 3 daily posts per page
 
 1. **Result recap** (score card). The most talked-about game from the last 24 hours: upset, comeback, close finish, blowout, or a big market team.
-2. **Stat of the night** (no score block, tag `STAT OF THE NIGHT`). One player's line or a team streak or record.
+2. **Star or reaction post.** A hook about the night's standout player or the losing side's fans. Use the score banner if it's from a game, otherwise the `STAT OF THE NIGHT` tag.
 3. **News or preview** (tag `BREAKING`, `REPORT`, `INJURY` or `TONIGHT`). The top story of the day, or tonight's biggest game with a question for the comments.
 
 Extra posts on big days repeat types 1 or 3 for the next-biggest story.
@@ -38,12 +38,24 @@ NFL on non-game days (Tue, Wed, Fri, Sat): skip the recap. Use stats from the la
 
 ## Writing rules
 
-- **Hook:** 2 lines max, 5 words a line max, readable in 2 seconds. Make it funny or punchy: a stat, a contrast, or a jab. Never just the score.
-- **Lines:** 3 stat lines max, each under about 35 characters.
-- **Punch:** under 25 characters. A reaction, not a summary.
+Posts use the **hook card** (the renderer's default style). It shows a scoreboard banner at the top (or a tag such as `BREAKING` when there's no game), one big relatable hook, one grounding fact, and a punch. This copies the structure of pages that do well, like daily.nfl.centre and shamelessballers, without their reaction clips.
+
+- **Hook:** the joke, written as a relatable fan reaction or situation, 6 to 14 words. Patterns that work:
+  - "[Team] fans after [what happened]"
+  - "[Player] when [situation]"
+  - "Nobody: / [Team]: [absurd thing they did]"
+  - "POV: you're a [team] fan and [situation]"
+  - "Every [team] fan when [thing]"
+  
+  Never a stat list, and never just the score.
+- **Fact:** one short sentence that makes the joke land (the stat or news behind it). Under about 70 characters.
+- **Punch:** under 20 characters. The reaction: "NOT AGAIN", "WE'RE SO BACK", "NOT AT MSG".
+- **Score fields:** `left`/`right` = [abbreviation, points], winner usually first; add `left_record`/`right_record` (e.g. "9-1") when known.
+- **Angles:** on big nights, do 2 or 3 different hooks on the biggest game (winner's fans, loser's fans, the star player) instead of 3 unrelated stories. The other slot goes to news or a preview.
 - **Caption:** 2 to 3 sentences of real context, then one question that invites a comment, then 4 to 6 hashtags (sport, both teams, the player, one meme tag).
-- **Accent colour:** the primary colour of the team the story is about, or the winning team.
+- **Accent colour:** the primary colour of the team the joke is about. If that colour is very dark (navy, dark purple), use the team's lighter secondary colour.
 - **Tone:** banter about play and results, all teams and no favourites. Never attack anyone for anything outside the game: no jokes about race, religion, family, health beyond a reported injury, or private life. No slurs.
+- The older stat-list card is still there (`"style": "stats"`) for record-breaking stat nights only.
 
 ## Fact rules (non-negotiable)
 

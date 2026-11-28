@@ -1,5 +1,5 @@
 {"handle":"@nbyayyy","league":"NBA","accent":"#98002E",
- "hook":"23 REBOUNDS.\nIN THE GARDEN.",
+ "hook":"Knicks fans watching Giannis grab 23 rebounds in their own building",
  "score":{"left":["MIA",108],"right":["NYK",105],"status":"FINAL"},
- "lines":["Giannis: 22 pts, 23 reb","Heat led by as many as 23","Knicks' biggest lead: 1 point"],
- "punch":"MSG GOT BULLIED"}
+ "fact":"Heat led by 23. The Knicks' biggest lead all night was 1.",
+ "punch":"NOT AT MSG"}

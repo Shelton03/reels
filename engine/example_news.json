@@ -1,2 +1,4 @@
-{"handle":"@footy.stan","league":"PREMIER LEAGUE","accent":"#3d195b","tag":"Test card",
- "hook":"THIS IS A\nNEWS CARD.","lines":["No score block on this one","Used for transfers and injuries","And for matchday previews"],"punch":"SAMPLE ONLY"}
+{"handle":"@footy.stan","league":"PREMIER LEAGUE","accent":"#3d195b","tag":"SAMPLE",
+ "hook":"Every fan when their club says the new manager needs time",
+ "fact":"Example layout for news and preview posts.",
+ "punch":"WE'VE HEARD IT"}

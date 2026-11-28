@@ -1,4 +1,9 @@
-"""Render a 1080x1920 score-story Reel from a JSON spec.
+"""Render a 1080x1920 Reel from a JSON spec.
+
+Two styles: "hook" (default) puts one big relatable line under a scoreboard banner;
+"stats" is the older stat-list card. Hook-style fields: hook (a sentence), score
+(optional, may include left_record / right_record), tag (used when there is no score),
+fact (one short grounding fact), punch.
 
 Usage: python3 render.py spec.json out.mp4
 
@@ -186,7 +191,137 @@ def render(spec, out):
     return dur
 
 
+def wrap(draw, text, fnt, max_w):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=fnt) <= max_w or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def render_hook(spec, out):
+    """Hook-first card: scoreboard banner, one big relatable line, an optional fact, a punch."""
+    accent = hex2rgb(spec.get("accent", "#e4472b"))
+    bg = (10, 11, 15)
+    sc = spec.get("score")
+    tag = (spec.get("tag") or "").upper()
+    hook = spec["hook"].replace("\n", " ").upper()
+    fact = spec.get("fact") or (spec.get("lines") or [None])[0]
+    punch = (spec.get("punch") or "").upper()
+
+    probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    # biggest hook size that fits in 4 lines inside the middle area
+    for size in range(150, 70, -6):
+        hf = font(ANTON, size)
+        hl = wrap(probe, hook, hf, W - 140)
+        if len(hl) <= 4:
+            break
+    abbr_f, num_f = font(ANTON, 78), font(ANTON, 120)
+    small_f, tag_f = font(INTER, 30, 600), font(INTER, 34, 700)
+    fact_f = font(INTER, 46, 600)
+    punch_f = fit(probe, punch, ANTON, W - 180, 110) if punch else None
+    handle_f = font(INTER, 36, 600)
+
+    t_hook, t_fact = 0.35, 0.35 + 0.18 * len(hl) + 0.6
+    t_punch = t_fact + (1.4 if fact else 0.2)
+    dur = t_punch + 2.8
+    n = int(dur * FPS)
+    tmp = os.path.join(os.path.dirname(os.path.abspath(out)) or ".", "_frames")
+    os.makedirs(tmp, exist_ok=True)
+    for old in os.listdir(tmp):
+        os.remove(os.path.join(tmp, old))
+
+    banner_h = 250
+    for i in range(n):
+        t = i / FPS
+        img = Image.new("RGB", (W, H), bg)
+        d = ImageDraw.Draw(img)
+
+        # banner slides down
+        p = ease_out(t / 0.4)
+        by = int(-banner_h + (banner_h + 110) * p)
+        d.rectangle([0, by, W, by + banner_h], fill=(22, 24, 31))
+        d.rectangle([0, by + banner_h - 10, W, by + banner_h], fill=accent)
+        if sc:
+            (la, lv), (ra, rv) = sc["left"], sc["right"]
+            lrec, rrec = sc.get("left_record", ""), sc.get("right_record", "")
+            d.text((70, by + 40), la, font=abbr_f, fill=(255, 255, 255))
+            if lrec:
+                d.text((72, by + 140), lrec, font=small_f, fill=(150, 154, 166))
+            rw = d.textlength(ra, font=abbr_f)
+            d.text((W - 70 - rw, by + 40), ra, font=abbr_f, fill=(255, 255, 255))
+            if rrec:
+                rr = d.textlength(rrec, font=small_f)
+                d.text((W - 72 - rr, by + 140), rrec, font=small_f, fill=(150, 154, 166))
+            score = f"{lv}  -  {rv}"
+            sw = d.textlength(score, font=num_f)
+            d.text(((W - sw) / 2, by + 30), score, font=num_f, fill=(255, 255, 255))
+            st = (sc.get("status") or "FINAL").upper()
+            stw = d.textlength(st, font=small_f)
+            d.text(((W - stw) / 2, by + 170), st, font=small_f, fill=(150, 154, 166))
+        else:
+            label = tag or spec.get("league", "")
+            lw = d.textlength(label, font=num_f)
+            lf = num_f if lw <= W - 140 else fit(d, label, ANTON, W - 140, 120, 50)
+            lw = d.textlength(label, font=lf)
+            if tag:
+                d.rectangle([(W - lw) / 2 - 30, by + 40, (W + lw) / 2 + 30, by + 44 + int(lf.size * 1.22)], fill=accent)
+            d.text(((W - lw) / 2, by + 44), label, font=lf, fill=(255, 255, 255))
+
+        # hook, line by line
+        block_h = int(hf.size * 1.08) * len(hl)
+        top = 470 + max(0, (760 - block_h) // 2) - 40
+        for k, line in enumerate(hl):
+            q = ease_back((t - (t_hook + 0.18 * k)) / 0.45)
+            if q <= 0:
+                continue
+            lw = d.textlength(line, font=hf)
+            y = top + k * int(hf.size * 1.08) + int((1 - min(q, 1)) * 60)
+            d.text(((W - lw) / 2, y), line, font=hf, fill=(255, 255, 255))
+        hook_bottom = top + block_h
+
+        # one grounding fact
+        if fact:
+            q = ease_out((t - t_fact) / 0.4)
+            if q > 0:
+                fl = wrap(d, fact, fact_f, W - 200)[:2]
+                for k, line in enumerate(fl):
+                    lw = d.textlength(line, font=fact_f)
+                    col = tuple(int(c * q + bg[j] * (1 - q)) for j, c in enumerate((200, 202, 210)))
+                    d.text(((W - lw) / 2, hook_bottom + 50 + k * 62), line, font=fact_f, fill=col)
+
+        # punch
+        if punch_f:
+            q = ease_back((t - t_punch) / 0.5)
+            if q > 0:
+                ph = punch_f.size + 60
+                py = H - 360
+                half = int((W - 120) / 2 * min(q, 1.0))
+                d.rectangle([W // 2 - half, py, W // 2 + half, py + ph], fill=accent)
+                if q >= 0.6:
+                    tw = d.textlength(punch, font=punch_f)
+                    d.text(((W - tw) / 2, py + 22), punch, font=punch_f, fill=(255, 255, 255))
+
+        hw = d.textlength(spec["handle"], font=handle_f)
+        d.text(((W - hw) / 2, H - 140), spec["handle"], font=handle_f, fill=(120, 124, 136))
+        img.save(os.path.join(tmp, f"{i:05d}.png"))
+
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, "%05d.png"),
+        "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+        "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-shortest", "-movflags", "+faststart", out,
+    ], check=True)
+    Image.open(os.path.join(tmp, f"{n - 1:05d}.png")).save(out.rsplit(".", 1)[0] + "_cover.png")
+    return dur
+
+
 if __name__ == "__main__":
     spec = json.load(open(sys.argv[1]))
-    d = render(spec, sys.argv[2])
+    d = (render if spec.get("style") == "stats" else render_hook)(spec, sys.argv[2])
     print(f"rendered {sys.argv[2]} ({d:.1f}s)")
