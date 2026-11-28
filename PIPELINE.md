@@ -24,6 +24,8 @@ The poetry page (@k.arm_ainc, on Metricool) is not part of this pipeline. Shelto
 
 Default is 3 posts per page per day. A page gets up to 5 when its sport is "on fire" that day: a buzzer-beater, 50-point game, upset, record, blockbuster trade or transfer, sacking, or rivalry game. Never more than 5 per page per day.
 
+Before writing, list each channel's scheduled posts in Buffer. If a slot already has a post, skip that slot, and don't repeat a story that is already scheduled.
+
 ## The 3 daily posts per page
 
 1. **Result recap** (score card). The most talked-about game from the last 24 hours: upset, comeback, close finish, blowout, or a big market team.
