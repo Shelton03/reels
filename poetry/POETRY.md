@@ -28,14 +28,14 @@ Shelton (@k.arm_ainc) sends poems to the Telegram bot @tele_note_bot. A Zapier w
 
 - **Caption:** the title on its own line, then the first line of the poem followed by "…", then a blank line, then "Words by @k.arm_ainc", then a blank line, then 6 hashtags: `#poetry #poem #poetsofinstagram #writersofinstagram #poetrycommunity #spilledink`.
 - **With a voice note:** `autoPublish: true`, published 15 minutes from now. His own voice is the audio. `isAiGenerated: false`.
-- **Without a voice note:** `autoPublish: false`, so Metricool sends a push to his phone at **18:30 Harare**: today if that is still ahead, otherwise tomorrow. He opens it, adds a song in Instagram and posts. Pick one song from Instagram's library that fits the poem's mood, using his taste in `poetry/music_prefs.md`, and name it in the Telegram reply with a backup.
+- **Without a voice note:** `autoPublish: false`, set **5 minutes from now**, so the Metricool push reaches his phone as soon as the Reel is ready. Shelton wants poems ready to post straight away, not held for a set time. He opens it, adds a song in Instagram and posts. Pick one song from Instagram's library that fits the poem's mood, using his taste in `poetry/music_prefs.md`, and name it in the Telegram reply with a backup.
 
 ## After posting
 
 - Add every handled Drive file (ID, name, short note) to `poetry/processed.txt`, then commit and push it. The Drive connector can't rename or move files Zapier created, so this list is the record of what's done.
 - Reply on Telegram with Zapier Telegram `send_message`, chat_id `1713740912`, one short message per poem:
   - With voice: "Posted '<title>' (<look>) with your voice note. It goes live in ~15 min."
-  - Without voice: "'<title>' (<look>) is ready. You'll get a Metricool reminder at 18:30. Add the song '<song> – <artist>' (or any ↗ trending song) and post."
+  - Without voice: "'<title>' (<look>) is ready. Your Metricool reminder arrives in about 5 minutes. Add the song '<song> – <artist>' (or any ↗ trending song) and post."
 - If nothing is in the inbox, do nothing: no message, no commit.
 
 ## Rules
