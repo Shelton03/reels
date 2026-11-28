@@ -1,6 +1,6 @@
 # Daily sports Reels: the playbook
 
-Every morning a scheduled Claude task follows this file. It researches overnight results and news, writes 3 Reels for each sports page, renders them with `engine/render.py`, uploads them here, schedules them in Buffer, and sends Shelton a short report.
+Every morning a scheduled Claude task follows this file. It researches overnight results and news, writes 3 Reels for each sports page, renders them with `engine/render.py`, uploads them here, schedules 2 per page in Buffer, sends the best one per page to Shelton as a 9 am reminder with a trending sound to add, and reports.
 
 ## Pages
 
@@ -22,7 +22,7 @@ The poetry page (@k.arm_ainc, on Metricool) is not part of this pipeline. Shelto
 | NFL | 16:00 | 20:00 | 01:30 next day | 23:00; on Sundays also 18:30 (11:30 am ET, pre-kickoff) |
 | Football | 10:00 (8 am UK) | 15:00 (1 pm UK) | 21:30 (7:30 pm UK) | 18:00 (4 pm UK) |
 
-Default is 3 posts per page per day. A page gets up to 5 when its sport is "on fire" that day: a buzzer-beater, 50-point game, upset, record, blockbuster trade or transfer, sacking, or rivalry game. Never more than 5 per page per day.
+Default is 3 posts per page per day (2 automatic, 1 reminder). On a day a sport is "on fire" (buzzer-beater, 50-point game, upset, record, blockbuster trade or transfer, sacking, rivalry game) it can get up to 2 extra automatic posts, in the extra slots. Never more than 5 per page per day.
 
 Before writing, list each channel's scheduled posts in Buffer. If a slot already has a post, skip that slot, and don't repeat a story that is already scheduled.
 
@@ -77,14 +77,16 @@ Posts use the **hook card** (the renderer's default style). It shows a scoreboar
 - Public video URL: `https://raw.githubusercontent.com/Shelton03/reels/main/YYYY-MM-DD/<file>.mp4`
 - Commit and push before creating Buffer posts, then check the URL returns HTTP 200.
 
-## Publishing (automatic)
+## Publishing
 
-Shelton approved automatic posting on 28 Nov 2026 so the pages run while he's away. The daily run schedules posts itself:
+Each page gets **3 posts a day**: 2 automatic and silent, 1 "best post" sent to Shelton as a reminder so he can add a trending sound in the Instagram app. Shelton approved this on 28 Nov 2026.
 
-1. Create each post in Buffer with `mode: customScheduled`, `dueAt` = its slot in +02:00, `schedulingType: automatic`, Instagram `type: reel`, `shouldShareToFeed: true`.
-2. A slot that has already passed, or is less than 30 minutes away, moves to the next free slot that day or is dropped.
-3. Then send Shelton one short report: each post's page, time and hook, plus the GitHub folder link. He can cancel or edit any post in Buffer before its time.
-4. Quality gate before scheduling: every fact checked against the fact rules, every cover PNG checked for overflow, nothing repeated from posts already scheduled. If a post fails the gate, drop it rather than post something wrong.
+1. **Pick the best post** for each page: the one most likely to spread (the biggest game or story, the funniest joke).
+2. **Research a trending sound for it.** WebSearch this week's trending Instagram Reels audio lists (Later, Buffer, Hootsuite, Instagram's @creators). Pick one sound that fits the joke; ideally the sound is part of the joke (a dramatic sound on a collapse, a celebration song on a win). Give the exact search text to type in Instagram's audio search, plus a backup: "or any sound with the ↗ trending arrow".
+3. **Schedule the 2 others automatically and silently**: `mode: customScheduled`, `dueAt` = their slots in +02:00, `schedulingType: automatic`, Instagram `type: reel`, `shouldShareToFeed: true`. Slots that have passed or are under 30 minutes away move to the next free slot or are dropped.
+4. **Send the best post as a Buffer reminder at 09:00 Harare that day** (`schedulingType: notification`, `mode: customScheduled`, `dueAt` 09:00+02:00, or 30 minutes from now if 09:00 has passed). Shelton opens it in Instagram, adds the sound, and uses Instagram's scheduler to post it at its prime slot: football 15:00, NBA and NFL 16:00 Harare.
+5. **Quality gate** before anything is scheduled: every fact checked against the fact rules, every cover PNG checked for overflow, nothing repeated from posts already scheduled. Drop a post that fails rather than post something wrong.
+6. **Report:** one short message with each page's 3 posts (time and hook). For the 3 best posts, give the sound to use and the time to schedule them in Instagram. Add the GitHub folder link.
 
 ## Weekly review (Mondays)
 
