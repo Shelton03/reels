@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poem Press</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;600&family=Newsreader:opsz,wght@6..72,600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, literary, a printer's workshop that does the dull part for you.
+   IDEA: a small press: you hand over the manuscript, the press returns the printed page.
+   PICTURE: the live page itself, large, rendered exactly as it will be posted.
+   COLOUR and TYPE: paper white and ink black, one vermilion accent; Newsreader titles, Inter controls.
+   LAYOUT: proof on the left, compositor's bench (controls) on the right; stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#121214);--ink:light-dark(#18181a,#ecebe7);--mute:light-dark(#5f5e5a,#a3a19b);--line:light-dark(#dedcd6,#2c2c30);--panel:light-dark(#f1f0ec,#1b1b1e);--stage:light-dark(#2a2a2d,#0a0a0b);--acc:#d9381e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:8px}
+h1{font:600 clamp(32px,4vw,44px)/1.05 Newsreader,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:68ch}
+.wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);max-width:1240px;margin:0 auto;align-items:start}
+.stage{background:var(--stage);border-radius:14px;padding:clamp(12px,2vw,24px);display:grid;place-items:center;position:sticky;top:12px}
+#cv{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.pills button{min-width:44px}
+.bench{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend,label.l{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.hint{font-size:13px;color:var(--mute);margin:0}
+textarea,input[type=text]{width:100%;font:16px/1.5 "EB Garamond",Georgia,serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:260px;resize:vertical}
+input[type=text]{font-family:Inter,sans-serif;min-height:44px}
+textarea:focus,input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.file input{font:14px Inter,sans-serif;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+#status{font-size:14px;min-height:1.5em;color:var(--mute);margin:0}
+#out:empty{display:none}
+#out{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+#out img,#out video{max-width:100%;max-height:420px;border-radius:6px;justify-self:center}
+pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+a{color:inherit;text-underline-offset:3px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.offscreen{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}#cv{max-height:64vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Poem Press</h1>
+  <p>Paste a poem, pick a look, save a post or record a reel. Put several poems in the box, each separated by a line of three dashes, and the press makes a page for every one.</p>
+</header>
+
+<main class="band wrap">
+  <section>
+    <div class="stage"><canvas id="cv" width="1080" height="1350" aria-label="Preview of the poem page"></canvas></div>
+    <div class="pills" id="pick" aria-label="Choose a poem"></div>
+  </section>
+
+  <section class="bench">
+    <fieldset>
+      <label class="l" for="poems">Your poems</label>
+      <textarea id="poems" spellcheck="false"></textarea>
+      <p class="hint">Start a poem with a line like <b># Title</b> to give it a title. Blank lines become stanza breaks. A line with only <b>---</b> starts the next poem. The sample poem is a placeholder; replace it with yours.</p>
+    </fieldset>
+
+    <fieldset>
+      <label class="l" for="handle">Signature</label>
+      <input type="text" id="handle" placeholder="@yourhandle">
+    </fieldset>
+
+    <fieldset>
+      <legend>Size</legend>
+      <div class="seg" id="fmt">
+        <button data-v="post">Post 4:5</button>
+        <button data-v="reel">Reel or Short 9:16</button>
+        <button data-v="square">Square 1:1</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Look</legend>
+      <div class="seg" id="look">
+        <button data-v="book">Book page</button>
+        <button data-v="type">Typewriter</button>
+        <button data-v="night">Night ink</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Background</legend>
+      <div class="seg" id="bg">
+        <button data-v="look">The look itself</button>
+        <button data-v="media">My photo or clip</button>
+      </div>
+      <div class="file"><label for="media">Nature photo or clip</label><input type="file" id="media" accept="image/*,video/*"></div>
+      <p class="hint">Free nature footage you can use: <a href="https://www.pexels.com/videos/" target="_blank" rel="noopener">Pexels videos</a>, <a href="https://pixabay.com/videos/" target="_blank" rel="noopener">Pixabay videos</a>. A photo gets a slow zoom in reels, so one still image is enough.</p>
+      <div class="file"><label for="music">Music for the reel (optional)</label><input type="file" id="music" accept="audio/*"></div>
+    </fieldset>
+
+    <fieldset>
+      <label class="l" for="spl">Reel pace: <span id="splv"></span> seconds per line</label>
+      <input type="range" id="spl" min="1.2" max="5" step="0.1">
+    </fieldset>
+
+    <div class="row">
+      <button class="go" id="saveImg">Save image</button>
+      <button id="saveAll">Save all images</button>
+      <button id="playBtn">Play reel preview</button>
+      <button class="go" id="recBtn">Record reel</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <p id="status" role="status"></p>
+    <div id="out"></div>
+
+    <fieldset>
+      <legend>Caption</legend>
+      <pre id="caption"></pre>
+      <div class="row"><button id="copyCap">Copy caption</button></div>
+    </fieldset>
+  </section>
+</main>
+
+<video id="clipv" class="offscreen" muted playsinline loop></video>
+<audio id="mus" class="offscreen"></audio>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const SAMPLE = `# What the rain kept
+The rain came late to Harare,
+the way my father came home,
+quietly, shoes in hand,
+as if the night might wake.
+
+I keep a jar of that sound
+on the shelf above my bed.
+Some evenings I open it
+and the whole room smells of earth.`;
+
+const SIZES = {post:[1080,1350], reel:[1080,1920], square:[1080,1080]};
+const LOOKS = {
+  book:  {fam:'"EB Garamond", Georgia, serif', style:'', weight:'400', ink:'#1f1b17', sub:'#6f675c', center:false},
+  type:  {fam:'"Special Elite", "Courier New", monospace', style:'', weight:'400', ink:'#2a2826', sub:'#6d6a64', center:false},
+  night: {fam:'"Cormorant Garamond", Georgia, serif', style:'italic', weight:'500', ink:'#f3efe6', sub:'rgba(243,239,230,.6)', center:true}
+};
+
+const st = {look:'type', fmt:'reel', bg:'look', spl:2.6, idx:0, handle:'', poems:SAMPLE};
+try { Object.assign(st, JSON.parse(localStorage.getItem('poempress') || '{}')); } catch (e) {}
+st.bg = 'look';
+const persist = () => { try { localStorage.setItem('poempress', JSON.stringify({look:st.look, fmt:st.fmt, spl:st.spl, handle:st.handle, poems:st.poems})); } catch (e) {} };
+
+let media = null;          // {kind:'img'|'vid', el}
+let musicURL = null;
+let busy = false;
+let dl = null;
+
+/* ---------- parsing ---------- */
+function parse() {
+  return st.poems.replace(/\r/g, '').split(/\n[ \t]*-{3,}[ \t]*(?:\n|$)/)
+    .map(b => b.replace(/^\s*\n/, '').trimEnd()).filter(b => b.trim())
+    .map(b => {
+      const lines = b.split('\n');
+      let title = '';
+      if (/^\s*#/.test(lines[0])) title = lines.shift().replace(/^\s*#+\s*/, '').trim();
+      while (lines.length && !lines[0].trim()) lines.shift();
+      return {title, lines: lines.map(l => l.trimEnd())};
+    });
+}
+let poems = parse();
+const cur = () => poems[Math.min(st.idx, poems.length - 1)] || {title:'', lines:['']};
+
+/* ---------- helpers ---------- */
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const ease = x => { x = clamp(x); return 1 - (1 - x) ** 3; };
+const nCount = p => p.lines.filter(l => l.trim()).length;
+const LEAD = 0.25;
+const duration = p => LEAD + nCount(p) * st.spl + 3.5;
+
+const noise = document.createElement('canvas');
+noise.width = noise.height = 256;
+{ const n = noise.getContext('2d'), d = n.createImageData(256, 256), r = rng(7);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 90 + r() * 120; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+  n.putImageData(d, 0, 0); }
+let noisePat = null;
+
+/* ---------- text layout ---------- */
+function layout(p, font, maxW, maxH, maxS) {
+  let best = null, firstFit = null;
+  for (let s = maxS; s >= 16; s -= 1) {
+    let wraps = 0;
+    ctx.font = font(s);
+    const lh = s * 1.42, rows = [];
+    let k = -1, lastGap = true;
+    for (const L of p.lines) {
+      if (!L.trim()) { if (!lastGap) rows.push({gap:true}); lastGap = true; continue; }
+      lastGap = false; k++;
+      const words = L.trim().split(/\s+/);
+      let line = '', first = true;
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        const ind = first ? 0 : s * 1.2;
+        if (line && ctx.measureText(test).width + ind > maxW) { rows.push({text:line, ind, k}); line = w; first = false; wraps++; }
+        else line = test;
+      }
+      rows.push({text:line, ind: first ? 0 : s * 1.2, k});
+    }
+    while (rows.length && rows[rows.length - 1].gap) rows.pop();
+    const titleH = p.title ? lh * 1.9 : 0;
+    const h = rows.reduce((a, r) => a + (r.gap ? lh * 0.6 : lh), 0) + titleH;
+    let w = 0;
+    for (const r of rows) if (!r.gap) w = Math.max(w, ctx.measureText(r.text).width + r.ind);
+    if (p.title) { ctx.font = font(s * 1.1, true); w = Math.max(w, Math.min(maxW, ctx.measureText(p.title).width)); }
+    best = {s, lh, rows, h, w, titleH};
+    if (h <= maxH && w <= maxW + 1) {
+      if (!wraps && s >= 30) return best;
+      if (!firstFit) firstFit = best;
+      if (s < 30) return firstFit;
+    }
+  }
+  return firstFit || best;
+}
+
+/* ---------- backgrounds ---------- */
+function drawMedia(W, H, t, dur) {
+  const el = media.el;
+  const vw = el.videoWidth || el.naturalWidth, vh = el.videoHeight || el.naturalHeight;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (vw) {
+    let s = Math.max(W / vw, H / vh);
+    if (media.kind === 'img' && isFinite(t)) s *= 1 + 0.08 * clamp(t / dur);
+    ctx.drawImage(el, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
+  }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(.5, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,.6)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+function drawBook(W, H, t, seed) {
+  // A close, full-frame shot of one printed page: plain paper, fine grain, soft fall-off into the spine.
+  ctx.fillStyle = '#f1ece1'; ctx.fillRect(0, 0, W, H);
+  const v = ctx.createRadialGradient(W * .58, H * .42, W * .15, W * .58, H * .42, H * .9);
+  v.addColorStop(0, 'rgba(255,255,252,.22)'); v.addColorStop(1, 'rgba(80,62,38,.10)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  noisePat = noisePat || ctx.createPattern(noise, 'repeat');
+  ctx.globalAlpha = .045; ctx.fillStyle = noisePat; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const gut = ctx.createLinearGradient(0, 0, W * .1, 0);
+  gut.addColorStop(0, 'rgba(55,42,25,.26)'); gut.addColorStop(.35, 'rgba(55,42,25,.08)'); gut.addColorStop(1, 'rgba(55,42,25,0)');
+  ctx.fillStyle = gut; ctx.fillRect(0, 0, W * .1, H);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(W * .012, 0, 2, H);
+  return {x: 0, y: 0, w: W, h: H};
+}
+
+function drawType(W, H, seed) {
+  ctx.fillStyle = '#cfcbc3'; ctx.fillRect(0, 0, W, H);
+  const m = W * 0.06, P = {x: m, y: st.fmt === 'reel' ? H * 0.08 : m, w: W - m * 2, h: H - (st.fmt === 'reel' ? H * 0.16 : m * 2)};
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#f6f3ec'; ctx.fillRect(P.x, P.y, P.w, P.h); ctx.restore();
+  noisePat = noisePat || ctx.createPattern(noise, 'repeat');
+  ctx.globalAlpha = .06; ctx.fillStyle = noisePat; ctx.fillRect(P.x, P.y, P.w, P.h); ctx.globalAlpha = 1;
+  return P;
+}
+
+function drawNight(W, H, t, seed) {
+  const g = ctx.createRadialGradient(W * .5, H * .38, 10, W * .5, H * .5, H * .8);
+  g.addColorStop(0, '#22252e'); g.addColorStop(1, '#07080b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = rng(seed);
+  for (let i = 0; i < 140; i++) {
+    const x = r() * W, y = r() * H, sz = r() * 1.8 + .4, ph = r() * 6.3, sp = .6 + r() * 1.6;
+    const a = isFinite(t) ? .25 + .55 * (Math.sin(t * sp + ph) * .5 + .5) : .2 + r() * .5;
+    ctx.fillStyle = `rgba(255,250,235,${a})`;
+    ctx.fillRect(x + (isFinite(t) ? -t * 2 * sz : 0), y, sz, sz);
+  }
+  return {x: 0, y: 0, w: W, h: H};
+}
+
+/* ---------- frame ---------- */
+function drawFrame(t) {
+  const p = cur(), W = cv.width, H = cv.height, L = LOOKS[st.look];
+  const dur = duration(p), seed = hash(p.title + p.lines.join('|'));
+  const useMedia = st.bg === 'media' && media;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  let P, box, ink = L.ink, sub = L.sub, center = L.center;
+  if (useMedia) {
+    drawMedia(W, H, t, dur); P = {x: 0, y: 0, w: W, h: H};
+    ink = '#ffffff'; sub = 'rgba(255,255,255,.75)'; center = true;
+    box = {x: W * .11, y: H * .14, w: W * .78, h: H * .66};
+  } else if (st.look === 'book') {
+    P = drawBook(W, H, t, seed);
+    box = {x: W * .17, y: H * .14, w: W * .68, h: H * .68};
+  } else if (st.look === 'type') {
+    P = drawType(W, H, seed);
+    box = {x: P.x + P.w * .11, y: P.y + P.h * .1, w: P.w * .78, h: P.h * .76};
+  } else {
+    P = drawNight(W, H, t, seed);
+    box = {x: W * .12, y: H * .14, w: W * .76, h: H * .68};
+  }
+
+  const font = (s, title) => `${title ? 'italic' : L.style} ${L.weight} ${Math.round(s)}px ${L.fam}`;
+  const maxS = st.fmt === 'reel' ? 64 : 56;
+  const lay = layout(p, font, box.w, box.h, maxS);
+  const n = nCount(p);
+  let y = box.y + (box.h - lay.h) / 2;
+  const bx = box.x + (box.w - lay.w) / 2, cx = box.x + box.w / 2;
+  ctx.textBaseline = 'alphabetic';
+  const paper = !useMedia && st.look !== 'night';
+  if (useMedia || st.look === 'night') { ctx.shadowColor = useMedia ? 'rgba(0,0,0,.6)' : 'rgba(255,240,210,.25)'; ctx.shadowBlur = useMedia ? 14 : 10; }
+  else { ctx.shadowColor = 'rgba(30,24,18,.35)'; ctx.shadowBlur = 1.2; }
+  const r = rng(seed + 3);
+  const typeText = (txt, x, yy) => {
+    for (const ch of txt) {
+      const a0 = ctx.globalAlpha;
+      ctx.globalAlpha = a0 * (.72 + r() * .28);
+      ctx.fillText(ch, x + (r() - .5) * .8, yy + (r() - .5) * 1.8);
+      ctx.globalAlpha = a0; x += ctx.measureText(ch).width;
+    }
+  };
+  const jitter = st.look === 'type' && !useMedia;
+
+  if (p.title) {
+    ctx.globalAlpha = ease(t / .35);
+    ctx.fillStyle = ink; ctx.textAlign = center ? 'center' : 'left';
+    if (st.look === 'book' && !useMedia) {
+      ctx.font = `500 ${Math.round(lay.s * .62)}px ${L.fam}`;
+      try { ctx.letterSpacing = Math.round(lay.s * .14) + 'px'; } catch (e) {}
+      ctx.fillText(p.title.toUpperCase(), bx, y + lay.s * 1.1, box.w);
+      try { ctx.letterSpacing = '0px'; } catch (e) {}
+    } else {
+      ctx.font = jitter ? `400 ${Math.round(lay.s)}px ${L.fam}` : font(lay.s * 1.1, true);
+      if (jitter) typeText(p.title.toUpperCase(), bx, y + lay.s * 1.1);
+      else ctx.fillText(p.title, center ? cx : bx, y + lay.s * 1.1, box.w);
+    }
+    y += lay.titleH;
+  }
+  for (const row of lay.rows) {
+    if (row.gap) { y += lay.lh * .6; continue; }
+    const a = ease((t - (LEAD + row.k * st.spl)) / (row.k === 0 ? .35 : .9));
+    const ink2 = 1;
+    ctx.globalAlpha = a * ink2; ctx.fillStyle = ink; ctx.font = font(lay.s);
+    ctx.textAlign = center ? 'center' : 'left';
+    const ty = y + lay.s + (1 - a) * lay.s * .35;
+    if (jitter) { ctx.textAlign = 'left'; typeText(row.text, bx + row.ind, ty); }
+    else ctx.fillText(row.text, center ? cx : bx + row.ind, ty);
+    y += lay.lh;
+  }
+
+  ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  const fin = ease((t - (LEAD + n * st.spl)) / 1);
+  const sz = Math.round(Math.max(22, Math.min(30, lay.s * .6)));
+  ctx.font = `italic 400 ${sz}px ${L.fam}`; ctx.fillStyle = sub; ctx.textAlign = 'center';
+  const foot = P.y + P.h - (useMedia || st.look === 'night' ? H * .07 : P.h * .055);
+  const book = st.look === 'book' && !useMedia;
+  if (book) {
+    ctx.globalAlpha = 1; ctx.font = `400 ${Math.round(sz * .9)}px ${L.fam}`;
+    ctx.fillText(String(17 + (seed % 180)), cx, H - H * .06);
+    ctx.font = `italic 400 ${Math.round(sz * .85)}px ${L.fam}`;
+    ctx.fillText(st.handle.trim() || 'poems', cx, H * .07);
+  } else if (st.handle.trim()) { ctx.globalAlpha = fin; ctx.fillText(st.handle.trim(), cx, foot); }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- UI sync ---------- */
+function applySize() { const [w, h] = SIZES[st.fmt]; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
+function pressed() {
+  for (const id of ['fmt', 'look', 'bg']) for (const b of document.querySelectorAll(`#${id} button`)) b.setAttribute('aria-pressed', String(b.dataset.v === st[id]));
+  $('#splv').textContent = Number(st.spl).toFixed(1);
+}
+function pills() {
+  const el = $('#pick');
+  if (poems.length < 2) { el.innerHTML = ''; return; }
+  el.innerHTML = poems.map((p, i) => `<button data-i="${i}" aria-pressed="${i === st.idx}" title="">${i + 1}</button>`).join('');
+  [...el.children].forEach((b, i) => { b.title = poems[i].title || poems[i].lines.find(l => l.trim()) || ''; });
+}
+function caption() {
+  const p = cur(), first = (p.lines.find(l => l.trim()) || '').trim();
+  const lines = [];
+  if (p.title) lines.push(p.title);
+  lines.push(first + (nCount(p) > 1 ? ' ...' : ''));
+  if (st.handle.trim()) lines.push('', 'Words by ' + st.handle.trim());
+  lines.push('', 'Save it for the night you need it. Share it with someone who would understand.', '', '#poetry #poem #poetsofinstagram #writersofinstagram #poetrycommunity #spilledink #words');
+  $('#caption').textContent = lines.join('\n');
+}
+function refresh() { applySize(); pressed(); pills(); caption(); if (!busy) drawFrame(Infinity); }
+const say = m => { $('#status').textContent = m; };
+const slug = p => ((p.title || p.lines.find(l => l.trim()) || 'poem').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'poem');
+
+/* ---------- saving ---------- */
+function showOut(blob, name, kind) {
+  const out = $('#out'); out.innerHTML = '';
+  const url = URL.createObjectURL(blob);
+  const m = document.createElement(kind === 'video' ? 'video' : 'img');
+  m.src = url; if (kind === 'video') { m.controls = true; m.playsInline = true; } else m.alt = name;
+  const note = document.createElement('p'); note.className = 'hint';
+  note.textContent = name + (dl ? '' : ' (long-press or right-click to save it)');
+  out.append(m, note);
+  if (dl) {
+    const b = document.createElement('button'); b.textContent = 'Save ' + (kind === 'video' ? 'video' : 'image') + ' again';
+    b.addEventListener('click', () => offer(blob, name));
+    out.append(b);
+  }
+}
+async function offer(blob, name) {
+  if (!dl) { say('Saving is not available in this view. Long-press or right-click the result below to save it.'); return false; }
+  try { await dl.save({filename: name, data: blob}); say('Saved ' + name); return true; }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') say('Save cancelled.');
+    else if (c === 'rate_limited') say('A save prompt is already open. Try again in a moment.');
+    else if (c === 'host_unavailable') say('This app cannot save files. Open this page in a browser or on a computer to save it.');
+    else say('Could not save here. Long-press or right-click the result below to save it.');
+    return false;
+  }
+}
+const toBlob = () => new Promise(res => cv.toBlob(res, 'image/png'));
+
+async function saveImage() {
+  drawFrame(Infinity);
+  const blob = await toBlob(), name = slug(cur()) + '-' + st.fmt + '.png';
+  showOut(blob, name, 'image');
+  await offer(blob, name);
+}
+async function saveAll() {
+  const keep = st.idx;
+  for (let i = 0; i < poems.length; i++) {
+    st.idx = i; refresh(); say(`Poem ${i + 1} of ${poems.length}`);
+    const blob = await toBlob(), name = String(i + 1).padStart(2, '0') + '-' + slug(poems[i]) + '-' + st.fmt + '.png';
+    showOut(blob, name, 'image');
+    if (!(await offer(blob, name))) break;
+  }
+  st.idx = keep; refresh();
+}
+
+/* ---------- animation and recording ---------- */
+let actx = null, mdest = null, mgain = null;
+function audioTrack() {
+  if (!musicURL) return null;
+  const el = $('#mus');
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = actx.createMediaElementSource(el);
+    mgain = actx.createGain(); mdest = actx.createMediaStreamDestination();
+    src.connect(mgain); mgain.connect(mdest);
+  }
+  return mdest.stream.getAudioTracks()[0];
+}
+function lock(on) { busy = on; for (const id of ['saveImg', 'saveAll', 'recBtn', 'playBtn']) $('#' + id).disabled = on; }
+
+async function run(record) {
+  if (busy) return;
+  if (record && st.fmt !== 'reel') { st.fmt = 'reel'; persist(); refresh(); say('Switched to 9:16 for the Reel.'); }
+  const p = cur(), dur = duration(p);
+  lock(true);
+  let rec = null, chunks = [], mime = '';
+  const vid = media && media.kind === 'vid' && st.bg === 'media' ? media.el : null;
+  if (vid) { try { vid.currentTime = 0; await vid.play(); } catch (e) {} }
+  const mus = $('#mus');
+  if (record) {
+    const stream = cv.captureStream(30);
+    const tr = audioTrack();
+    if (tr) {
+      await actx.resume(); stream.addTrack(tr);
+      mgain.gain.cancelScheduledValues(actx.currentTime);
+      mgain.gain.setValueAtTime(1, actx.currentTime);
+
+      mus.currentTime = 0; try { await mus.play(); } catch (e) {}
+    }
+    mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    if (!window.MediaRecorder) { say('This browser cannot record video. Try Chrome or Safari.'); lock(false); return; }
+    rec = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 8000000} : {});
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.start(250);
+    say('Recording. Keep this tab open and visible until it finishes.');
+  } else say('Playing preview');
+  // The clock only runs while the tab is visible, and recording pauses when it is hidden,
+  // so switching tabs no longer cuts the reel short.
+  let active = 0, last = performance.now();
+  const onVis = () => {
+    last = performance.now();
+    if (document.hidden) {
+      if (rec && rec.state === 'recording') rec.pause();
+      if (vid) vid.pause(); if (record && musicURL) mus.pause();
+      say('Paused while this tab is hidden. Come back to continue.');
+    } else {
+      if (rec && rec.state === 'paused') rec.resume();
+      if (vid) vid.play().catch(() => {}); if (record && musicURL) mus.play().catch(() => {});
+      say(record ? 'Recording. Keep this tab open and visible until it finishes.' : 'Playing preview');
+    }
+  };
+  document.addEventListener('visibilitychange', onVis);
+  await new Promise(done => {
+    const step = now => {
+      if (!document.hidden) active += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const t = active;
+      drawFrame(t);
+      $('#prog').style.width = (clamp(t / dur) * 100).toFixed(1) + '%';
+      if (record && mgain) mgain.gain.value = clamp((dur - t) / 2.5);
+      if (t < dur) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
+  document.removeEventListener('visibilitychange', onVis);
+  if (vid) vid.pause();
+  if (record) {
+    await new Promise(res => { rec.onstop = res; rec.stop(); });
+    mus.pause();
+    stream_cleanup(rec);
+    const isMp4 = (rec.mimeType || mime).includes('mp4');
+    const blob = new Blob(chunks, {type: isMp4 ? 'video/mp4' : 'video/webm'});
+    const name = slug(p) + '-reel.' + (isMp4 ? 'mp4' : 'webm');
+    showOut(blob, name, 'video');
+    if (!isMp4) say('Recorded as WebM. Instagram prefers MP4; Chrome, Edge or Safari on a recent version record MP4 directly.');
+    else say('Reel ready.');
+    await offer(blob, name);
+  } else say('');
+  $('#prog').style.width = '0';
+  lock(false);
+  drawFrame(Infinity);
+}
+function stream_cleanup(rec) { try { rec.stream.getVideoTracks().forEach(t => t.stop()); } catch (e) {} }
+
+/* ---------- events ---------- */
+$('#poems').value = st.poems;
+$('#handle').value = st.handle;
+$('#spl').value = st.spl;
+$('#poems').addEventListener('input', e => { st.poems = e.target.value; poems = parse(); if (st.idx >= poems.length) st.idx = Math.max(0, poems.length - 1); persist(); refresh(); });
+$('#handle').addEventListener('input', e => { st.handle = e.target.value; persist(); refresh(); });
+$('#spl').addEventListener('input', e => { st.spl = parseFloat(e.target.value); persist(); refresh(); });
+for (const id of ['fmt', 'look', 'bg']) $('#' + id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  if (id === 'bg' && b.dataset.v === 'media' && !media) { say('Choose a photo or clip first.'); $('#media').click(); return; }
+  st[id] = b.dataset.v; persist(); refresh();
+});
+$('#pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || busy) return; st.idx = +b.dataset.i; refresh(); });
+$('#media').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  if (f.type.startsWith('image/')) {
+    const img = new Image();
+    img.onload = () => { media = {kind:'img', el: img}; st.bg = 'media'; refresh(); say('Photo loaded.'); };
+    img.src = url;
+  } else {
+    const v = $('#clipv');
+    v.onloadeddata = () => { media = {kind:'vid', el: v}; st.bg = 'media'; v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = () => { if (!busy) refresh(); };
+    v.src = url; v.load(); say('Clip loaded.');
+  }
+});
+$('#music').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (musicURL) URL.revokeObjectURL(musicURL);
+  musicURL = URL.createObjectURL(f); $('#mus').src = musicURL; say('Music loaded. It fades out at the end of the reel.');
+});
+$('#saveImg').addEventListener('click', saveImage);
+$('#saveAll').addEventListener('click', saveAll);
+$('#playBtn').addEventListener('click', () => run(false));
+$('#recBtn').addEventListener('click', () => run(true));
+$('#copyCap').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#caption').textContent); say('Caption copied.'); }
+  catch (e) { say('Copy was blocked. Select the caption text and copy it by hand.'); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('textarea,input') || poems.length < 2 || busy) return;
+  if (e.key === 'ArrowRight') { st.idx = (st.idx + 1) % poems.length; refresh(); }
+  if (e.key === 'ArrowLeft') { st.idx = (st.idx - 1 + poems.length) % poems.length; refresh(); }
+});
+
+refresh();
+const fams = ['400 40px "EB Garamond"', 'italic 400 40px "EB Garamond"', '40px "Special Elite"', 'italic 500 40px "Cormorant Garamond"'];
+Promise.all(fams.map(f => document.fonts.load(f))).then(() => refresh()).catch(() => {});
+document.fonts.ready.then(() => refresh());
+
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(d => { dl = d; }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
