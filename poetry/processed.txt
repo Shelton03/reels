@@ -1,0 +1,9 @@
+# Drive file IDs in Poem Inbox that have been handled. One per line, with the file name after a space.
+1uDLfVXDJwY12a4JT5cnk4it_PA0BZXiZ msg-0.json (setup test)
+1We9mgS1A1EcCYfEM7w9I194yrmAY4FkQ msg-3.json (test: mediorce)
+1FW0_m-t3JCH-z7dghvuvqGImH7FkkYhm msg-5.json (test: I, photo)
+1jo9PfuDIREowVaWcYVAABDEbhjpuc1-n msg-7.json (test voice note)
+1b_QPumgXYOXFcNE9DS1yLub5obIkOmFm msg-7-attachment.oga (test voice note)
+1eyTN2haHJRDcm4vwEfFOXeELR8GQioWE msg-9.json (test)
+17evF2-_zoBvO0sB4Gfkqo9LcH_O7lbO9 msg-11.json (test photo as file)
+14FCdjckwP1NtHcLvqyyFBkEczp_SWZct msg-13.json (#music preferences)

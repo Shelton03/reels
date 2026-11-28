@@ -4,14 +4,14 @@ Shelton (@k.arm_ainc) sends poems to the Telegram bot @tele_note_bot. A Zapier w
 
 ## Reading the inbox
 
-- List the files in Poem Inbox whose names don't start with `done-`. Read each `msg-*.json` with Google Drive `download_file_content`, which saves it to disk; read that file.
+- List the files in Poem Inbox and skip every file ID already in `poetry/processed.txt`. Read each `msg-*.json` with Google Drive `download_file_content`, which saves it to disk; read that file.
 - **A poem message** has `text`, or `caption` on a document. Its parts:
   - **Look:** the first line, if it is one word among `typewriter`/`type`, `book`, `night`. Default `type`.
   - **Title:** the next line that starts with `#`.
   - **Poem:** the rest. Telegram sends line breaks as `\n`.
-- **`#music` messages** are Shelton's taste in songs, not poems. Append the text to `poetry/music_prefs.md` and mark the message done.
-- **Voice note:** a message with a `voice` field, plus its `msg-<id>-attachment.oga`. Pair it with the nearest poem message within 10 minutes. Treat a voice note on its own, with no poem nearby, as unclaimed: leave it for the next run, and after 24 hours mark it done.
-- **Photo:** any image file in Poem Inbox (`image/*`, not `msg-` named). Pair it with the poem created closest to it within 30 minutes; otherwise use it for the next poem that arrives, then mark it done.
+- **`#music` messages** are Shelton's taste in songs, not poems. Append the text to `poetry/music_prefs.md` and add the file to processed.txt.
+- **Voice note:** a message with a `voice` field, plus its `msg-<id>-attachment.oga`. Pair it with the nearest poem message within 10 minutes. Treat a voice note on its own, with no poem nearby, as unclaimed: leave it for the next run, and after 24 hours add it to processed.txt.
+- **Photo:** any image file in Poem Inbox (`image/*`, not `msg-` named). Pair it with the poem created closest to it within 30 minutes; otherwise use it for the next poem that arrives, then add it to processed.txt.
 - **Hold a fresh poem:** if a poem is under 10 minutes old, leave it for the next run, so a photo or voice note sent just after it can still be paired.
 - Download attachments with `download_file_content` (it saves to disk) and copy them to a work folder.
 
@@ -31,7 +31,7 @@ Shelton (@k.arm_ainc) sends poems to the Telegram bot @tele_note_bot. A Zapier w
 
 ## After posting
 
-- Rename every used Drive file to `done-<name>` (Google Drive `update_file`). If renaming fails, list the processed file IDs in `poetry/processed.txt` and skip them next time.
+- Add every handled Drive file (ID, name, short note) to `poetry/processed.txt`, then commit and push it. The Drive connector can't rename or move files Zapier created, so this list is the record of what's done.
 - Reply on Telegram with Zapier Telegram `send_message`, chat_id `1713740912`, one short message per poem:
   - With voice: "Posted '<title>' (<look>) with your voice note. It goes live in ~15 min."
   - Without voice: "'<title>' (<look>) is ready. You'll get a Metricool reminder at 18:30. Add the song '<song> – <artist>' (or any ↗ trending song) and post."
@@ -40,4 +40,4 @@ Shelton (@k.arm_ainc) sends poems to the Telegram bot @tele_note_bot. A Zapier w
 ## Rules
 
 - Never change a word of the poem. Keep his spelling and line breaks exactly.
-- Never post a message that isn't a poem (a greeting, a test, a question). Reply on Telegram asking whether it should be posted, mark it done, and move on.
+- Never post a message that isn't a poem (a greeting, a test, a question). Reply on Telegram asking whether it should be posted, add it to processed.txt, and move on.
