@@ -2,7 +2,10 @@
 
 Usage:
   python3 poetry/render_poem.py --poem poem.txt --look type --out out.mp4 \
-      [--photo bg.jpg] [--voice voice.ogg] [--music track.mp3] [--handle @k.arm_ainc]
+      [--photo bg.jpg | --photo clip.mp4] [--voice voice.ogg] [--music track.mp3] [--handle @k.arm_ainc]
+
+--photo takes a photo or a video. A video is converted to a muted, vertical 720x1280
+VP9 clip first (headless Chromium can't play H.264), then loops behind the poem.
 
 poem.txt: an optional first line "# Title", then the poem. Blank lines are stanza breaks.
 look: book | type | night
@@ -17,6 +20,28 @@ FONT_CSS = """
 @font-face{font-family:"Cormorant Garamond";src:url("fonts/Cormorant.ttf");font-style:normal;font-weight:300 700}
 @font-face{font-family:"Cormorant Garamond";src:url("fonts/Cormorant-Italic.ttf");font-style:italic;font-weight:300 700}
 """
+
+
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp"}
+
+
+def is_video(path):
+    if os.path.splitext(path)[1].lower() in VIDEO_EXT:
+        return True
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=codec_name:format=format_name", "-of", "json", path],
+                         capture_output=True, text=True).stdout
+    return "mjpeg" not in out and "png" not in out and "image2" not in out and '"codec_name"' in out
+
+
+def prepare_video(src, dst, max_seconds=90):
+    """Fill a 9:16 frame (centre crop), drop audio, re-encode as VP9 so Chromium can play it."""
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", str(max_seconds), "-an",
+        "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30",
+        "-c:v", "libvpx-vp9", "-b:v", "2M", "-deadline", "realtime", "-cpu-used", "8", dst,
+    ], check=True)
+    return dst
 
 
 def probe_duration(path):
@@ -48,7 +73,9 @@ async def record(poem_text, look, photo, spl, handle):
         await page.click(f"#look button[data-v={look}]")
         if photo:
             await page.set_input_files("#media", photo)
-            await page.wait_for_timeout(800)
+            if photo.endswith(".webm"):
+                await page.wait_for_function("document.querySelector('#clipv').readyState >= 2", timeout=60000)
+            await page.wait_for_timeout(1200)
         await page.click("#recBtn")
         await page.wait_for_selector("#out video", timeout=300000)
         b64 = await page.evaluate("""async () => {
@@ -80,8 +107,11 @@ def main():
         # Let the lines appear at the pace of the reading.
         spl = max(1.2, min(6.0, (probe_duration(a.voice) - 2.5) / max(1, n_lines)))
 
-    raw = asyncio.run(record(poem, a.look, a.photo, round(spl, 1), a.handle))
     with tempfile.TemporaryDirectory() as td:
+        bg = a.photo
+        if bg and is_video(bg):
+            bg = prepare_video(bg, os.path.join(td, "bg.webm"))
+        raw = asyncio.run(record(poem, a.look, bg, round(spl, 1), a.handle))
         src = os.path.join(td, "raw.webm")
         open(src, "wb").write(raw)
         dur = probe_duration(src) if raw else 0

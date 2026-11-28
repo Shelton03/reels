@@ -11,8 +11,9 @@ Shelton (@k.arm_ainc) sends poems to the Telegram bot @tele_note_bot. A Zapier w
   - **Poem:** the rest. Telegram sends line breaks as `\n`.
 - **`#music` messages** are Shelton's taste in songs, not poems. Append the text to `poetry/music_prefs.md` and add the file to processed.txt.
 - **Voice note:** a message with a `voice` field, plus its `msg-<id>-attachment.oga`. Pair it with the nearest poem message within 10 minutes. Treat a voice note on its own, with no poem nearby, as unclaimed: leave it for the next run, and after 24 hours add it to processed.txt.
+- **Background video:** any video file in Poem Inbox (`video/*`). Treat it like a photo, and prefer it over a photo when both are near the same poem. Pass it with `--photo`; the renderer crops it to 9:16, mutes it and loops it.
 - **Photo:** any image file in Poem Inbox (`image/*`, not `msg-` named). Pair it with the poem created closest to it within 30 minutes; otherwise use it for the next poem that arrives, then add it to processed.txt.
-- **Hold a fresh poem:** if a poem is under 10 minutes old, leave it for the next run, so a photo or voice note sent just after it can still be paired.
+- **Fresh poems:** if a poem is under 10 minutes old and no photo, video or voice note has arrived after it yet, still process it this run. Shelton doesn't want to wait an extra hour. Only skip it if a photo or video arrived in the last 2 minutes and might still be uploading.
 - Download attachments with `download_file_content` (it saves to disk) and copy them to a work folder.
 
 ## Rendering
