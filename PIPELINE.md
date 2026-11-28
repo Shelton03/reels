@@ -1,0 +1,75 @@
+# Daily sports Reels: the playbook
+
+Every morning a scheduled Claude task follows this file. It researches overnight results and news, writes 3 Reels for each sports page, renders them with `engine/render.py`, uploads them here, saves them as drafts in Buffer, and asks Shelton for one approval. Nothing is published without that approval.
+
+## Pages
+
+| Page | Sport | Buffer channel ID | Audience clock |
+|---|---|---|---|
+| @nbyayyy | NBA | `6b0a41748541f09ecbcc76e9` | US Eastern |
+| @nfl.mail | NFL | `6b0a41338541f09ecbcc7598` | US Eastern |
+| @footy.stan | Football (Premier League first, then Champions League, La Liga, Serie A, AFCON/World Cup when on) | `6b0a40f18541f09ecbcc7402` | UK |
+
+Buffer organization: `6b0a40606e45d57afbbfba35` ("My organization"), timezone Africa/Harare. The free plan allows 10 scheduled posts per channel at a time, so never queue more than 2 days ahead.
+
+The poetry page (@k.arm_ainc, on Metricool) is not part of this pipeline. Shelton posts it himself with Poem Press.
+
+## Posting slots (Harare time, CAT)
+
+| Page | Slot 1 | Slot 2 | Slot 3 | Extra slots on big days |
+|---|---|---|---|---|
+| NBA | 16:00 (9 am ET) | 20:00 (1 pm ET) | 01:30 next day (6:30 pm ET, before tip-off) | 23:00 (4 pm ET) |
+| NFL | 16:00 | 20:00 | 01:30 next day | 23:00; on Sundays also 18:30 (11:30 am ET, pre-kickoff) |
+| Football | 10:00 (8 am UK) | 15:00 (1 pm UK) | 21:30 (7:30 pm UK) | 18:00 (4 pm UK) |
+
+Default is 3 posts per page per day. A page gets up to 5 when its sport is "on fire" that day: a buzzer-beater, 50-point game, upset, record, blockbuster trade or transfer, sacking, or rivalry game. Never more than 5 per page per day.
+
+## The 3 daily posts per page
+
+1. **Result recap** (score card). The most talked-about game from the last 24 hours: upset, comeback, close finish, blowout, or a big market team.
+2. **Stat of the night** (no score block, tag `STAT OF THE NIGHT`). One player's line or a team streak or record.
+3. **News or preview** (tag `BREAKING`, `REPORT`, `INJURY` or `TONIGHT`). The top story of the day, or tonight's biggest game with a question for the comments.
+
+Extra posts on big days repeat types 1 or 3 for the next-biggest story.
+
+NFL on non-game days (Tue, Wed, Fri, Sat): skip the recap. Use stats from the last game week, injury and roster news, power-ranking takes, and previews of the next game.
+
+## Writing rules
+
+- **Hook:** 2 lines max, 5 words a line max, readable in 2 seconds. Make it funny or punchy: a stat, a contrast, or a jab. Never just the score.
+- **Lines:** 3 stat lines max, each under about 35 characters.
+- **Punch:** under 25 characters. A reaction, not a summary.
+- **Caption:** 2 to 3 sentences of real context, then one question that invites a comment, then 4 to 6 hashtags (sport, both teams, the player, one meme tag).
+- **Accent colour:** the primary colour of the team the story is about, or the winning team.
+- **Tone:** banter about play and results, all teams and no favourites. Never attack anyone for anything outside the game: no jokes about race, religion, family, health beyond a reported injury, or private life. No slurs.
+
+## Fact rules (non-negotiable)
+
+- Scores and box-score stats come only from the `fetch_sports_data` tool (`scores`, then `game_stats` for the game id). Copy numbers exactly.
+- News comes only from today's WebSearch results, confirmed by at least one major outlet (ESPN, The Athletic, NBA.com, NFL.com, BBC Sport, Sky Sports, Reuters, AP, the club or league). Unconfirmed reports are labelled `REPORT` and the caption names the outlet ("per ESPN").
+- Never invent quotes, numbers, trades or injuries. If something can't be confirmed, drop the story and pick another.
+- Check that a game is actually final (`status: closed` or `complete`) before writing a recap.
+
+## Visual rules
+
+- Only use `engine/render.py` output: text, numbers, team colours and the page handle.
+- No logos, player photos, broadcast footage, music or meme clips. That keeps copyright matching from muting or hiding posts.
+
+## Files and links
+
+- Specs and videos go in `YYYY-MM-DD/` named `<page>-<slug>.json` and `<page>-<slug>.mp4` (e.g. `2026-11-29/nba-lal-sas.mp4`).
+- Render: `python3 engine/render.py YYYY-MM-DD/nba-lal-sas.json YYYY-MM-DD/nba-lal-sas.mp4`
+- Public video URL: `https://raw.githubusercontent.com/Shelton03/reels/main/YYYY-MM-DD/<file>.mp4`
+- Commit and push before creating Buffer posts, then check the URL returns HTTP 200.
+
+## Approval flow
+
+1. Create every post in Buffer with `saveToDraft: true`, Instagram `type: reel`, `shouldShareToFeed: true`, `schedulingType: automatic`.
+2. Send Shelton **one** message listing each draft as page, slot time, hook, and caption first line, plus a link to the day's folder on GitHub.
+3. Only after he replies with approval (a "yes", or approval with edits), schedule each draft with `edit_post` → `mode: customScheduled`, `dueAt` = its slot, `saveToDraft: false`. Apply any edits he asks for first, re-rendering if the video text changes.
+4. If he doesn't reply in the run, leave the drafts and stop. He can approve later in that run's chat. Never publish without a yes.
+5. A slot that has already passed when he approves moves to the next free slot that day, or is dropped.
+
+## Weekly review (Mondays)
+
+Pull `get_aggregated_post_metrics` per channel for the last 7 days. Note which post types and slots got the most views and shares, and tell Shelton in two or three lines what to change: more of what works, fewer of what doesn't.
