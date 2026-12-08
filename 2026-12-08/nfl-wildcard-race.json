@@ -1,0 +1,15 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#FFD100",
+ "tag": "PLAYOFF RACE",
+ "hook": "Three teams, one wild-card spot. Who gets it?",
+ "list": [
+  "Seahawks",
+  "Rams",
+  "Packers"
+ ],
+ "fact": "Tied for the NFC's 3rd wild card; Green Bay hold the tiebreaker (ESPN).",
+ "punch": "DROP A PICK",
+ "caption": "Seattle's Monday night win put them in a three-way tie with the Rams and Packers for the NFC's third wild-card spot, with Green Bay holding the tiebreaker for now, per ESPN. Five weeks to sort it out. Who's getting in? #NFL #NFCPlayoffs #Seahawks #Rams #Packers"
+}
