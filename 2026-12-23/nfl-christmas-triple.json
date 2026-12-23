@@ -1,0 +1,15 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#C60C30",
+ "tag": "CHRISTMAS",
+ "hook": "Three NFL games on Christmas. Which one are you actually watching?",
+ "list": [
+  "Packers at Bears",
+  "Bills at Broncos",
+  "Rams at Seahawks"
+ ],
+ "fact": "Two on Netflix, one on FOX, Friday Dec 25 (FOX Sports).",
+ "punch": "PICK ONE",
+ "caption": "Christmas Day football is Packers at Bears (1 pm ET, Netflix), Bills at Broncos (4:30 pm ET, Netflix) and Rams at Seahawks (8:15 pm ET, FOX), per FOX Sports. Which game wins Christmas? Drop your pick below. #NFL #Packers #Bears #Bills #Broncos #nflmemes"
+}
