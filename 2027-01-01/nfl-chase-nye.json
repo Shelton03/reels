@@ -1,0 +1,22 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#FB4F14",
+ "score": {
+  "left": [
+   "CIN",
+   37
+  ],
+  "right": [
+   "BAL",
+   30
+  ],
+  "left_record": "11-5",
+  "right_record": "5-10-1",
+  "status": "FINAL / OT"
+ },
+ "hook": "Ja'Marr Chase on NYE: 12 catches, 185 yards, 3 TDs.\nYour resolutions: already over.",
+ "fact": "Burrow: 36 of 59, 410 yards, 4 TDs (Ravens.com).",
+ "punch": "UNGUARDABLE",
+ "caption": "Ja'Marr Chase caught 12 passes for 185 yards and three touchdowns as Cincinnati beat Baltimore 37-30 in overtime on New Year's Eve, per the Ravens' official recap and NBC Sports. Joe Burrow threw for 410 yards and four scores, and the Bengals clinched the AFC North, per NFL.com. Is Chase the best receiver in football right now? #NFL #Bengals #Ravens #JaMarrChase #WhoDey #nflmemes"
+}

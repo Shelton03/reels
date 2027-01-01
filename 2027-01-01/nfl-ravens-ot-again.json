@@ -1,0 +1,25 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#9E7C0C",
+ "score": {
+  "left": [
+   "CIN",
+   37
+  ],
+  "right": [
+   "BAL",
+   30
+  ],
+  "left_record": "11-5",
+  "right_record": "5-10-1",
+  "status": "FINAL / OT"
+ },
+ "hook": "Nobody:",
+ "list": [
+  "Ravens: let's play 10 more minutes"
+ ],
+ "fact": "3rd straight OT game, only the 2nd team ever (Ravens.com).",
+ "punch": "NOT AGAIN",
+ "caption": "Baltimore's 37-30 loss in Cincinnati was their third straight overtime game, making them only the second team in NFL history to do that, per the Ravens' recap citing ESPN's Jamison Hensley. Derrick Henry ran for 109 yards and two scores and became the franchise leader in touchdowns. Should the Ravens just start games in overtime? #NFL #Ravens #Bengals #DerrickHenry #Overtime #nflmemes"
+}

@@ -1,0 +1,27 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#FB4F14",
+ "score": {
+  "left": [
+   "CIN",
+   37
+  ],
+  "right": [
+   "BAL",
+   30
+  ],
+  "left_record": "11-5",
+  "right_record": "5-10-1",
+  "status": "FINAL / OT"
+ },
+ "hook": "Things the Bengals won on New Year's Eve:",
+ "list": [
+  "The AFC North",
+  "A home playoff game",
+  "An OT shootout"
+ ],
+ "fact": "Burrow hit Iosivas in OT to clinch it (NFL.com).",
+ "punch": "WHO DEY",
+ "caption": "Joe Burrow found Andrei Iosivas for the winning touchdown on the first drive of overtime as Cincinnati beat Baltimore 37-30 to clinch the AFC North, per NFL.com. It's the Bengals' first division title since 2022 and guarantees their first home playoff game since the 2022 season. How far can Cincinnati go this January? #NFL #Bengals #Ravens #AFCNorth #WhoDey #nflmemes"
+}
