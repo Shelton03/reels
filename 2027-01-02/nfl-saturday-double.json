@@ -1,0 +1,15 @@
+{
+ "handle": "@nfl.mail",
+ "league": "NFL",
+ "accent": "#0080C6",
+ "tag": "TONIGHT",
+ "hook": "Saturday NFL doubleheader. Pick one:",
+ "list": [
+  "Commanders at Jaguars",
+  "Chiefs at Chargers",
+  "Both, obviously"
+ ],
+ "fact": "Kickoffs 4:30pm ET and 8pm ET today.",
+ "punch": "NFL SATURDAY",
+ "caption": "Week 17 brings Saturday football: Commanders at Jaguars at 4:30pm ET on NBC and Peacock, then Chiefs at Chargers at 8pm ET on Peacock. Both sides are missing a receiver, with Brian Thomas Jr. and Xavier Worthy ruled out per ESPN. Which game are you watching? #NFL #Chiefs #Chargers #Jaguars #Commanders #nflmemes"
+}
